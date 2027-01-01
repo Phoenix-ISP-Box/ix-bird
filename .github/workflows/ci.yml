@@ -5,11 +5,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Install BIRD 2 and PyYAML
-        run: sudo apt-get update -q && sudo apt-get install -y -q bird2 python3-yaml
-      - name: Unit tests
-        run: python3 -m unittest -v
+      - name: Install BIRD 2
+        run: sudo apt-get update -q && sudo apt-get install -y -q bird2
+      - name: Lint
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --locked
       - name: Parse generated config with BIRD
-        run: tests/bird-parse.sh /usr/sbin/bird
-      - name: Shell syntax
-        run: sh -n tools/ix-bird-apply && sh -n tools/bgp && sh -n tests/bird-parse.sh
+        run: IXBIRD_TEST_BIRD=/usr/sbin/bird cargo test --locked --test bird_parse -- --ignored
+      - name: Static build for the router
+        run: rustup target add x86_64-unknown-linux-musl && cargo build --locked --release --target x86_64-unknown-linux-musl
