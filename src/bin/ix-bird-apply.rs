@@ -1,5 +1,5 @@
 //! ix-bird-apply: install or remove one customer on the router.
-use ix_bird::router::{env, output, quiet, run};
+use ix_bird::router::{birdc, env, output, quiet, run};
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -13,8 +13,8 @@ ix-bird-apply - install or remove one customer on the router
   ix-bird-apply check            parse the current BIRD configuration
 
 Files come from $IXBIRD_SRC (default: current directory): <slug>.sh, <slug>.bird, common.conf.
-Environment: BIRD_DIR (/etc/bird), BIRD_CONF ($BIRD_DIR/bird.conf), BIRD_BIN (bird), BIRDC (birdc),
-             CFG_DIR (/etc) where <slug>.sh is kept as <slug>.cfg for boot.";
+Environment: BIRD_DIR (/etc/bird), BIRD_CONF ($BIRD_DIR/bird.conf), BIRD_BIN (bird), BIRDC (birdc;
+             /etc/bird/birdcl is used when it is there), CFG_DIR (/etc) where <slug>.sh is kept as <slug>.cfg for boot.";
 
 type Res<T> = Result<T, String>;
 
@@ -45,7 +45,7 @@ impl Router {
             bird_conf: env("BIRD_CONF", &format!("{bird_dir}/bird.conf")).into(),
             bird_dir: bird_dir.into(),
             bird_bin: env("BIRD_BIN", "bird"),
-            birdc: env("BIRDC", "birdc"),
+            birdc: birdc(),
             cfg_dir: env("CFG_DIR", "/etc").into(),
             src: env("IXBIRD_SRC", ".").into(),
         }
