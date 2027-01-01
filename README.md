@@ -33,15 +33,15 @@ include that runs the eBGP session safely.
 ## Quick start
 
 ```sh
-pip install pyyaml
-tools/ix-bird-gen --services examples/services.yaml --out out examples/customers/*.yaml
+cargo build --release          # target/release: ix-bird-gen, ix-bird-apply, bgp
+target/release/ix-bird-gen --services examples/services.yaml --out out examples/customers/*.yaml
 # out/common.conf, out/<customer>.sh, out/<customer>.bird (BGP customers only)
 
-# on the router (BIRD 2 running, birdc in PATH):
-IXBIRD_SRC=out tools/ix-bird-apply install examplebgpnetworks
-tools/bgp                         # all sessions
-tools/bgp examplebgp rec          # received: accepted + rejected by policy
-tools/bgp examplebgp adv          # advertised
+# on the router (binaries copied there, BIRD 2 running, birdc in PATH):
+IXBIRD_SRC=out ix-bird-apply install examplebgpnetworks
+bgp                         # all sessions
+bgp examplebgp rec          # received: accepted + rejected by policy
+bgp examplebgp adv          # advertised
 ```
 
 ## Customer file
@@ -70,7 +70,7 @@ protect (`deny`) and tables that must never be used (`reserved_tables`). See [ex
 
 ## Status tool
 
-`tools/bgp` gives a router-style view of the customer sessions:
+`bgp` gives a router-style view of the customer sessions:
 
 ```
 Session                Neighbor        AS      LocAS  State        Since         Rcv  Acc  Adv
@@ -88,14 +88,28 @@ bgp_cache_examplebgpnetworks 10.30.1.2       64510   64500  Established  12:00:0
 
 ## Requirements
 
-Linux with iproute2 and tc, BIRD 2.x (tested 2.15 and 2.17), Python 3.8+ with PyYAML for the generator.
-The router side is POSIX sh (works on busybox ash).
+Router: Linux with iproute2 and tc, BIRD 2.x (tested 2.15 and 2.17). The tools are single binaries; for a small router
+(busybox, no glibc) build them static and copy them over:
+
+```sh
+rustup target add x86_64-unknown-linux-musl
+cargo build --release --target x86_64-unknown-linux-musl
+```
+
+Build: Rust 1.78 or newer.
 
 ## Tests
 
 ```sh
-python3 -m unittest -v          # golden output + every overlap rule
-tests/bird-parse.sh             # parses the generated config with a real BIRD
+cargo test                      # golden output + every overlap rule
+IXBIRD_TEST_BIRD=/usr/sbin/bird cargo test --test bird_parse -- --ignored   # parses it with a real BIRD
 ```
+
+## History
+
+Version 0.1 was written in Python and shell. It is kept, unmaintained, on the branch
+[archive/python](https://github.com/Phoenix-ISP-Box/ix-bird/tree/archive/python). 0.2 reads the same files and writes
+the same output, with these differences: a key given twice is refused, numbers are read as written (`0202` is 202,
+not octal 130; `2_02` is refused), and a name such as `Yes` stays text.
 
 Design notes: [docs/DESIGN.md](docs/DESIGN.md). Licence: MIT.

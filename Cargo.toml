@@ -1,0 +1,15 @@
+[package]
+name = "ix-bird"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.78"
+description = "Per-customer lanes on a Linux IX router, Static or BGP (BIRD 2)"
+license = "MIT"
+repository = "https://github.com/Phoenix-ISP-Box/ix-bird"
+publish = false
+
+[dependencies]
+yaml-rust2 = { version = "0.10", default-features = false }
+
+[profile.release]
+strip = true
