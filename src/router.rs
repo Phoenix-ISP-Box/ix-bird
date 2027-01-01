@@ -29,3 +29,10 @@ pub fn run(line: &str, args: &[&str]) -> bool {
 pub fn quiet(line: &str, args: &[&str]) -> bool {
     command(line, args).stdin(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success())
 }
+
+/// The BIRD client: $BIRDC, or a BIRD installed whole in /etc/bird (as on small routers), or birdc from the PATH.
+pub fn birdc() -> String {
+    let local = "/etc/bird/birdcl";
+    let default = if std::path::Path::new(local).exists() { format!("{local} -s /var/run/bird.ctl") } else { "birdc".into() };
+    env("BIRDC", &default)
+}

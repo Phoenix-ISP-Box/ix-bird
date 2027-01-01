@@ -70,7 +70,8 @@ protect (`deny`) and tables that must never be used (`reserved_tables`). See [ex
 
 ## Status tool
 
-`bgp` gives a router-style view of the customer sessions:
+`bgp` gives a router-style view of the customer sessions. It uses `birdc`, or `/etc/bird/birdcl` when BIRD is installed
+there; set `BIRDC` for anything else:
 
 ```
 Session                Neighbor        AS      LocAS  State        Since         Rcv  Acc  Adv

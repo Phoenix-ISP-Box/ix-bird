@@ -1,5 +1,5 @@
 //! bgp: router-style view of the customer BGP sessions (BIRD).
-use ix_bird::router::{env, output};
+use ix_bird::router::{birdc, output};
 use std::process::ExitCode;
 
 const USAGE: &str = "\
@@ -9,7 +9,7 @@ bgp - Cisco-style view of the customer BGP sessions (BIRD)
   bgp <customer> rec     prefixes received + accepted/filtered (like \"... received-routes\")
   bgp <customer> adv     prefixes advertised               (like \"... advertised-routes\")
 <customer> = part of the name, e.g. example (matches bgp_<service>_<customer>).
-Environment: BIRDC (birdc), options allowed, e.g. \"birdcl -s /var/run/bird.ctl\".";
+Environment: BIRDC (birdc, or /etc/bird/birdcl when it is there), options allowed, e.g. \"birdcl -s /var/run/bird.ctl\".";
 
 struct Birdc(String);
 
@@ -79,7 +79,7 @@ fn summary(birdc: &Birdc) -> Result<(), String> {
 }
 
 fn show(args: &[String]) -> Result<bool, String> {
-    let birdc = Birdc(env("BIRDC", "birdc"));
+    let birdc = Birdc(birdc());
     let (who, what) = (args.first().map_or("", |s| s), args.get(1).map_or("", |s| s));
     if what.is_empty() && who.is_empty() {
         return summary(&birdc).map(|()| true);
